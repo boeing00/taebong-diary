@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="태봉이일기">
+    <title>태봉이 건강일기 - 심장케어 다이어리</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        },
+                        heart: {
+                            50: '#fef2f2',
+                            100: '#ffe4e4',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Noto Sans KR', sans-serif; 
+            background-color: #f8fafc; 
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .bottom-nav-safe {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        .top-header-safe {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; padding-top: 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-28 md:pb-10 selection:bg-amber-100">
+
+    <!-- Header Navigation -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print top-header-safe">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-amber-600 font-bold text-base sm:text-lg shadow-inner shrink-0">
+                    🐶
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg text-slate-800 flex items-center gap-1.5">
+                        태봉이 건강일기
+                        <span class="text-[10px] sm:text-xs font-normal px-1.5 sm:px-2 py-0.5 bg-rose-100 text-rose-600 rounded-full border border-rose-200">
+                            <i class="fa-solid fa-heart-pulse mr-0.5"></i>심장케어
+                        </span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500">베트메딘 12시간 주기 관리 중</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="openVetModal()" class="px-2.5 py-1.5 sm:px-3 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-medium rounded-xl transition flex items-center gap-1">
+                    <i class="fa-solid fa-file-medical text-rose-500"></i>
+                    <span class="hidden sm:inline">병원 제출용</span> 리포트
+                </button>
+                <button onclick="openFormModal()" class="px-2.5 py-1.5 sm:px-3 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>기록 추가</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+
+        <!-- Quick Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4 no-print">
+            <!-- Latest Weight -->
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] sm:text-xs font-medium">최신 몸무게</span>
+                    <i class="fa-solid fa-weight-scale text-amber-500 text-xs sm:text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="cardWeight" class="text-xl sm:text-2xl font-bold text-slate-800">3.78</span>
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">kg</span>
+                </div>
+                <p id="cardWeightSub" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">목표 체중 3.75 ~ 3.8kg</p>
+            </div>
+
+            <!-- Sleeping Respiratory Rate -->
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] sm:text-xs font-medium">최근 수면 호흡수</span>
+                    <i class="fa-solid fa-lungs text-emerald-500 text-xs sm:text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="cardRR" class="text-xl sm:text-2xl font-bold text-slate-800">8.7</span>
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">회/분</span>
+                </div>
+                <div class="flex items-center gap-1 mt-1">
+                    <span id="cardRRBadge" class="text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-md">양호 (&lt;20)</span>
+                    <span class="text-[9px] sm:text-[10px] text-slate-400">기준 &lt;30</span>
+                </div>
+            </div>
+
+            <!-- Water Intake Today -->
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] sm:text-xs font-medium">최근 일일 음수량</span>
+                    <i class="fa-solid fa-glass-water text-sky-500 text-xs sm:text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="cardWater" class="text-xl sm:text-2xl font-bold text-slate-800">125</span>
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">ml</span>
+                </div>
+                <p id="cardWaterSub" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">평균 약 145ml/일</p>
+            </div>
+
+            <!-- Health Note Alert -->
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] sm:text-xs font-medium">사상충 약 예정</span>
+                    <i class="fa-solid fa-shield-dog text-indigo-500 text-xs sm:text-sm"></i>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 mt-1 truncate">
+                    넥스가드 스펙트라
+                </div>
+                <p class="text-[10px] sm:text-[11px] text-indigo-600 font-medium mt-1 truncate">다음 예정: 9월 1일 경</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 pb-2 no-print overflow-x-auto no-scrollbar -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
+            <button onclick="switchTab('charts')" id="tabBtn-charts" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition bg-amber-500 text-white shadow-2xs active:scale-95">
+                <i class="fa-solid fa-chart-line mr-1"></i>건강 추이 차트
+            </button>
+            <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 transition active:scale-95">
+                <i class="fa-regular fa-calendar-days mr-1"></i>달력 뷰
+            </button>
+            <button onclick="switchTab('logs')" id="tabBtn-logs" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 transition active:scale-95">
+                <i class="fa-solid fa-list-check mr-1"></i>전체 기록 목록
+            </button>
+        </div>
+
+        <!-- TAB 1: CHARTS VIEW -->
+        <div id="tab-charts" class="space-y-4 sm:space-y-6">
+            <!-- Filter Options -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 text-xs font-medium no-print">
+                <span class="text-slate-500 shrink-0 text-[11px] sm:text-xs">조회 기간 선택</span>
+                <div class="flex gap-1 overflow-x-auto no-scrollbar w-full sm:w-auto pb-0.5 sm:pb-0">
+                    <button onclick="updateChartRange('all')" id="rangeBtn-all" class="range-btn shrink-0 px-2.5 py-1 bg-slate-800 text-white rounded-lg active:scale-95 text-[11px] sm:text-xs">전체</button>
+                    <button onclick="updateChartRange('2026-08')" id="rangeBtn-2026-08" class="range-btn shrink-0 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs">26년 8월</button>
+                    <button onclick="updateChartRange('2026-07')" id="rangeBtn-2026-07" class="range-btn shrink-0 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs">26년 7월</button>
+                    <button onclick="updateChartRange('2026-06')" id="rangeBtn-2026-06" class="range-btn shrink-0 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs">26년 6월</button>
+                    <button onclick="updateChartRange('2025-12')" id="rangeBtn-2025-12" class="range-btn shrink-0 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs">25년 12월</button>
+                    <button onclick="updateChartRange('2025-11')" id="rangeBtn-2025-11" class="range-btn shrink-0 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs">25년 11월</button>
+                </div>
+            </div>
+
+            <!-- Chart 1: Respiratory Rate -->
+            <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-lungs text-rose-500"></i>
+                            수면 호흡수 (RRR) 추이
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">휴식 또는 수면 중 1분간 호흡수 (정상: 10~20회, 경고: 30회 이상)</p>
+                    </div>
+                    <span class="text-xs px-2 py-1 bg-rose-50 text-rose-600 font-medium rounded-lg border border-rose-100">
+                        위험 기준선 30회/분
+                    </span>
+                </div>
+                <div class="h-64 w-full">
+                    <canvas id="rrChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Water & Weight -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Water Intake -->
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs">
+                    <h3 class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-droplet text-sky-500"></i>
+                        일일 총 음수량 (ml)
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">하루 동안 마신 물의 총 합계</p>
+                    <div class="h-52 w-full">
+                        <canvas id="waterChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Weight Trend -->
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs">
+                    <h3 class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-weight-scale text-amber-500"></i>
+                        체중 변화 (kg)
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">심장병 환견의 급격한 체중 감소/증가 모니터링</p>
+                    <div class="h-52 w-full">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CALENDAR VIEW -->
+        <div id="tab-calendar" class="hidden space-y-4">
+            <div class="bg-white p-3.5 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="flex items-center justify-between mb-4 sm:mb-6">
+                    <h3 id="calendarMonthTitle" class="font-bold text-base sm:text-lg text-slate-800">2026년 8월</h3>
+                    <div class="flex gap-1.5">
+                        <button onclick="changeCalendarMonth(-1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-lg text-xs font-bold transition">
+                            <i class="fa-solid fa-chevron-left"></i> 이전달
+                        </button>
+                        <button onclick="changeCalendarMonth(1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-lg text-xs font-bold transition">
+                            다음달 <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Days Header -->
+                <div class="grid grid-cols-7 text-center font-bold text-xs text-slate-400 mb-2">
+                    <span class="text-rose-500">일</span>
+                    <span>월</span>
+                    <span>화</span>
+                    <span>수</span>
+                    <span>목</span>
+                    <span>금</span>
+                    <span class="text-sky-500">토</span>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5 md:gap-2">
+                    <!-- Javascript populates days here -->
+                </div>
+            </div>
+            
+            <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl text-[11px] sm:text-xs text-slate-500 flex flex-wrap gap-3 justify-center">
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>호흡수</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>음수량</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>메모</span>
+            </div>
+        </div>
+
+        <!-- TAB 3: LOGS TABLE -->
+        <div id="tab-logs" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <h3 class="font-bold text-slate-800 text-base">전체 건강 기록</h3>
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="logSearch" onkeyup="filterLogs()" placeholder="특이사항 검색 (예: 약, 털, 미용, 응급실)" class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-xs text-slate-400"></i>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">날짜</th>
+                                <th class="p-3">호흡수 (평균)</th>
+                                <th class="p-3">몸무게</th>
+                                <th class="p-3">총 음수량 (기록)</th>
+                                <th class="p-3">특이사항 / 메모</th>
+                                <th class="p-3 text-center">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody" class="divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FORM MODAL (Add / Edit Entry) -->
+    <div id="formModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden no-print backdrop-blur-xs">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                <h3 id="modalTitle" class="font-bold text-base text-slate-800">새 일일 건강 기록</h3>
+                <button onclick="closeFormModal()" class="text-slate-400 hover:text-slate-600 p-2 active:scale-90">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="healthForm" onsubmit="saveHealthData(event)" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">날짜</label>
+                    <input type="date" id="inputDate" required class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">
+                            호흡수 (회/분) 
+                        </label>
+                        <input type="text" id="inputRR" placeholder="예: 9, 8, 9" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">몸무게 (kg)</label>
+                        <input type="number" step="0.01" id="inputWeight" placeholder="예: 3.78" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">
+                        마신 물 목록 (ml) 
+                        <span class="text-slate-400 font-normal">(콤마 구분)</span>
+                    </label>
+                    <input type="text" id="inputWaterList" placeholder="예: 55, 40, 30" onchange="calcTotalWaterInput()" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none text-sm">
+                    
+                    <!-- Quick Add Water Buttons -->
+                    <div class="flex gap-1.5 mt-2 overflow-x-auto pb-0.5">
+                        <span class="text-slate-400 self-center text-[11px] shrink-0">빠른추가:</span>
+                        <button type="button" onclick="addWaterQuick(10)" class="px-2.5 py-1 bg-sky-50 text-sky-600 rounded-lg active:bg-sky-200 font-medium">+10ml</button>
+                        <button type="button" onclick="addWaterQuick(25)" class="px-2.5 py-1 bg-sky-50 text-sky-600 rounded-lg active:bg-sky-200 font-medium">+25ml</button>
+                        <button type="button" onclick="addWaterQuick(50)" class="px-2.5 py-1 bg-sky-50 text-sky-600 rounded-lg active:bg-sky-200 font-medium">+50ml</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">총 음수량 (자동/직접지정 ml)</label>
+                    <input type="number" id="inputTotalWater" placeholder="자동 계산 또는 직접 입력" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">특이사항 및 케어 메모</label>
+                    <textarea id="inputNotes" rows="3" placeholder="약 복용 시간, 식사 내용, 산책, 미용, 컨디션 변화 등 기록" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none text-sm"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-medium active:bg-slate-200">취소</button>
+                    <button type="submit" class="px-5 py-2.5 bg-amber-500 text-white rounded-xl font-bold active:bg-amber-600 shadow-md">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VET MEDICAL REPORT MODAL (Printable) -->
+    <div id="vetModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl relative">
+            <button onclick="closeVetModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600 p-2 no-print">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <!-- Report Header -->
+            <div class="border-b border-slate-200 pb-4 mb-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🐾 태봉이 동물병원 정기검진 리포트</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">발행일자: <span id="reportGeneratedDate"></span> | 관리질환: 이첨판 폐쇄부전증 (MMVD)</p>
+                    </div>
+                    <button onclick="window.print()" class="px-3 py-1.5 bg-rose-500 text-white rounded-lg text-xs font-bold hover:bg-rose-600 no-print flex items-center gap-1">
+                        <i class="fa-solid fa-print"></i> 인쇄 / PDF 저장
+                    </button>
+                </div>
+            </div>
+
+            <!-- Patient Profile -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs mb-6">
+                <div>
+                    <span class="text-slate-400 block">이름</span>
+                    <strong class="text-slate-800 text-sm">태봉이</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">체중 범위</span>
+                    <strong id="vetWeightRange" class="text-slate-800 text-sm">3.68 ~ 3.80 kg</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">평균 수면 호흡수</span>
+                    <strong id="vetAvgRR" class="text-emerald-600 text-sm">10.2 회/분</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">복용 중인 주요 약물</span>
+                    <strong class="text-amber-700 text-xs">베트메딘 (12시간 간격)</strong>
+                </div>
+            </div>
+
+            <!-- Key Medical Indicators -->
+            <div class="space-y-4 text-xs">
+                <h4 class="font-bold text-slate-800 text-sm border-l-4 border-amber-500 pl-2">최근 3개월 핵심 통계 요약</h4>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-center">
+                    <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl">
+                        <span class="text-emerald-600 font-semibold block">최고 호흡수 기록</span>
+                        <span id="vetMaxRR" class="text-lg font-bold text-slate-800">14 회/분</span>
+                        <span class="text-[10px] text-emerald-600 block mt-0.5">30회 미만으로 안정 유지</span>
+                    </div>
+                    <div class="p-3 bg-sky-50 border border-sky-100 rounded-xl">
+                        <span class="text-sky-600 font-semibold block">평균 일일 음수량</span>
+                        <span id="vetAvgWater" class="text-lg font-bold text-slate-800">146 ml</span>
+                        <span class="text-[10px] text-sky-600 block mt-0.5">탈수/다뇨 이상 소견 확인용</span>
+                    </div>
+                    <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl">
+                        <span class="text-amber-600 font-semibold block">특이 케어 및 응급 이력</span>
+                        <span class="text-xs font-bold text-slate-800 block mt-1">6/18 약 오복용 응급실</span>
+                        <span class="text-[10px] text-amber-600 block">이후 정상 회복 완료</span>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-slate-800 text-sm border-l-4 border-amber-500 pl-2 pt-2">최근 특이사항 기록 내역</h4>
+                <div id="vetNotesList" class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 text-[11px] text-slate-400 text-center">
+                태봉이 건강 관리 웹앱에서 자동 생성된 진료 참고용 리포트입니다.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Mobile Nav -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-4 flex justify-around items-center z-30 md:hidden no-print bottom-nav-safe">
+        <button onclick="switchTab('charts')" class="flex flex-col items-center gap-0.5 text-[10px] text-amber-600 active:scale-90 transition">
+            <i class="fa-solid fa-chart-line text-base"></i>
+            <span>차트</span>
+        </button>
+        <button onclick="switchTab('calendar')" class="flex flex-col items-center gap-0.5 text-[10px] text-slate-500 active:scale-90 transition">
+            <i class="fa-regular fa-calendar-days text-base"></i>
+            <span>달력</span>
+        </button>
+        <button onclick="openFormModal()" class="w-11 h-11 bg-amber-500 text-white rounded-full flex items-center justify-center shadow-lg -mt-5 border-2 border-white active:scale-90 transition">
+            <i class="fa-solid fa-plus text-lg"></i>
+        </button>
+        <button onclick="switchTab('logs')" class="flex flex-col items-center gap-0.5 text-[10px] text-slate-500 active:scale-90 transition">
+            <i class="fa-solid fa-list-check text-base"></i>
+            <span>기록</span>
+        </button>
+        <button onclick="openVetModal()" class="flex flex-col items-center gap-0.5 text-[10px] text-slate-500 active:scale-90 transition">
+            <i class="fa-solid fa-file-medical text-base"></i>
+            <span>리포트</span>
+        </button>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Raw Historical Data Provided by User (2026.06~08 + 2025.11~12)
+        const defaultRawData = [
+            // 2026년 8월
+            { date: "2026-08-05", rr: [9,8,9], weight: 3.78, waterList: [55,40,30], totalWater: 125, notes: "알람을 안켜놔서 6시에 심장약 주고 밥도 주고.. 나 일어날때까지 못자고 내옆에서 긁어서 나좀 깨우지 이눔아.. 넘 착한녀석. 알람 다시한번꼬옥 체크하자!" },
+            { date: "2026-08-04", rr: [11,11,11], weight: 3.77, waterList: [70,60,70,10,50], totalWater: 260, notes: "아침산책후 목욕시켜줌" },
+            { date: "2026-08-03", rr: [11,10,10], weight: 3.75, waterList: [45,65,40,15], totalWater: 155, notes: "털깎아줌" },
+            { date: "2026-08-02", rr: [10,9,9], weight: 3.80, waterList: [60,15,50,30,35,5], totalWater: 195, notes: "" },
+            { date: "2026-08-01", rr: [11,12], weight: 3.74, waterList: [50,65,35,25,5], totalWater: 180, notes: "건사료를 불리지않고 주기 시작함. 삼장사상충 넥스가드스펙츄라 먹음(8)" },
+            
+            // 2026년 7월
+            { date: "2026-07-31", rr: [10,9,8], weight: 3.75, waterList: [40,25,10,15,20,40], totalWater: 150, notes: "" },
+            { date: "2026-07-30", rr: [], weight: null, waterList: [95,30,40], totalWater: 165, notes: "" },
+            { date: "2026-07-29", rr: [9,9,9], weight: 3.76, waterList: [45,25,40,50], totalWater: 160, notes: "" },
+            { date: "2026-07-28", rr: [], weight: 3.74, waterList: [35], totalWater: 35, notes: "" },
+            { date: "2026-07-27", rr: [], weight: null, waterList: [25,25,40,10], totalWater: 100, notes: "" },
+            { date: "2026-07-26", rr: [11,13,11], weight: 3.70, waterList: [50,10,65,25,50], totalWater: 200, notes: "어제부터 잘때 꿈을 꾸는지 어디가 아푼지 끙끙 앓는소리를 하면서 잔다. 코를 고는게 아니구.. 저녁에 밥주고나서 족발 살부분만 뜨거운물에 여러번 씻고 기름기 빼고 줬다. 행복했음 좋겠다. 더 많이 주고 싶었는데 탈 날까봐 걱정되서.. 그래도 많이 줬다." },
+            { date: "2026-07-25", rr: [11], weight: 3.74, waterList: [30,25,25], totalWater: 80, notes: "" },
+            { date: "2026-07-24", rr: [], weight: null, waterList: [45,40,55], totalWater: 140, notes: "" },
+            { date: "2026-07-23", rr: [9,10,10], weight: null, waterList: [25,40,50], totalWater: 115, notes: "" },
+            { date: "2026-07-22", rr: [9,8,10], weight: 3.76, waterList: [20,25,30,10,30,15,80], totalWater: 210, notes: "꽃갈비 한점 가져와서 기름빼고 저녁 산책 갔다와서 이빨닦고 9g 다 줌. 새벽에 물 엄청 마심. 소고기때문인거같다." },
+            { date: "2026-07-21", rr: [], weight: null, waterList: [65,55,25], totalWater: 145, notes: "미쳤나부다. 새벽에 심장약을 안줬다.. 분명히 준거같은데 저녁에 줄려고 보니 안주다니.. 정신차려!!!" },
+            { date: "2026-07-20", rr: [13,12,13], weight: 3.76, waterList: [30,25,25,50], totalWater: 130, notes: "" },
+            { date: "2026-07-19", rr: [], weight: null, waterList: [40,25], totalWater: 65, notes: "" },
+            { date: "2026-07-18", rr: [], weight: null, waterList: [55,35], totalWater: 90, notes: "" },
+            { date: "2026-07-17", rr: [], weight: 3.72, waterList: [5,5,15,5,55], totalWater: 85, notes: "저녁에 건식사료 불리는걸 까먹고 새벽에 얼른 물에 살짝 불려서 줌. 오전8시반에 발톱 깎으러 미용실 갔다옴. 차에서 닭고기/소고기 단백질 줬더니 배부른지 점심때 밥달라고 안하고 잠만 잠." },
+            { date: "2026-07-16", rr: [11,10,10], weight: null, waterList: [15,40], totalWater: 55, notes: "야채 새로 만듬(애호박 300, 무 300, 브로콜리 300, 당근 100, 양배추 600)" },
+            { date: "2026-07-15", rr: [], weight: null, waterList: [35,15,40], totalWater: 90, notes: "" },
+            { date: "2026-07-14", rr: [11,11], weight: null, waterList: [15,25,55], totalWater: 115, notes: "태봉이 털 깎음" },
+            { date: "2026-07-13", rr: [], weight: 3.79, waterList: [50,35,30], totalWater: 115, notes: "" },
+            { date: "2026-07-12", rr: [14,13,13], weight: 3.74, waterList: [70,50,55], totalWater: 175, notes: "알람안울렸는데 5시10분에 깨서 약 먹임" },
+            { date: "2026-07-11", rr: [], weight: null, waterList: [15,10,20], totalWater: 45, notes: "운동나갈때 안방문닫고 나갔다가 들어오니호흡이 엄청 가빨라서 놀램." },
+            { date: "2026-07-10", rr: [11,12], weight: null, waterList: [75,55,40,40], totalWater: 210, notes: "" },
+            { date: "2026-07-09", rr: [9,9,9], weight: null, waterList: [70,50], totalWater: 120, notes: "" },
+            { date: "2026-07-08", rr: [10,10], weight: 3.75, waterList: [40,40,65,15], totalWater: 160, notes: "" },
+            { date: "2026-07-07", rr: [], weight: 3.80, waterList: [30,25,40,5], totalWater: 100, notes: "" },
+            { date: "2026-07-06", rr: [12,11], weight: 3.74, waterList: [15,40,50,15], totalWater: 120, notes: "" },
+            { date: "2026-07-05", rr: [], weight: null, waterList: [40,25,65], totalWater: 130, notes: "" },
+            { date: "2026-07-04", rr: [], weight: 3.72, waterList: [15,35,55,5], totalWater: 110, notes: "" },
+            { date: "2026-07-03", rr: [], weight: null, waterList: [10,5,35,50], totalWater: 100, notes: "" },
+            { date: "2026-07-02", rr: [], weight: null, waterList: [35,60,40,40], totalWater: 175, notes: "넥스가드 스펙트럼 심장사상충약 먹음(7)" },
+            { date: "2026-07-01", rr: [10,10,9], weight: 3.74, waterList: [10], totalWater: 10, notes: "" },
+
+            // 2026년 6월
+            { date: "2026-06-30", rr: [], weight: null, waterList: [25,40,50], totalWater: 115, notes: "" },
+            { date: "2026-06-29", rr: [], weight: null, waterList: [55,50,40,15], totalWater: 160, notes: "" },
+            { date: "2026-06-28", rr: [], weight: null, waterList: [25,40], totalWater: 65, notes: "" },
+            { date: "2026-06-27", rr: [], weight: 3.68, waterList: [35,30,40,15,15], totalWater: 135, notes: "" },
+            { date: "2026-06-26", rr: [13,13,13], weight: null, waterList: [10,55,90,15], totalWater: 170, notes: "" },
+            { date: "2026-06-25", rr: [9,9,9], weight: 3.69, waterList: [], totalWater: null, notes: "저녁마다 연어8g 토핑으로 줌" },
+            { date: "2026-06-24", rr: [10,9,10], weight: 3.72, waterList: [15,25,55,60,40], totalWater: 195, notes: "원래대로 새벽 5시(12시간 간격). 점심때 호수공원 산책후 털깎고 목욕함" },
+            { date: "2026-06-23", rr: [], weight: null, waterList: [15,40,30,30,10], totalWater: 125, notes: "아침 6시-> 저녁5시(베트메딘 복용시간). 하루3번 식사 돌아옴" },
+            { date: "2026-06-22", rr: [], weight: null, waterList: [15,35,15], totalWater: 75, notes: "베트메딘 복용시간 변경" },
+            { date: "2026-06-21", rr: [], weight: null, waterList: [50,45,10,50,40], totalWater: 195, notes: "" },
+            { date: "2026-06-20", rr: [8,9,8], weight: 3.69, waterList: [65,45,55,45,25,25], totalWater: 270, notes: "건식11g, 야채10g, 닭안심6g (하루4번)" },
+            { date: "2026-06-19", rr: [12,12,11], weight: 3.73, waterList: [30,30,40], totalWater: 100, notes: "태봉 상태호전되서 하루만에 퇴원함" },
+            { date: "2026-06-18", rr: [], weight: 3.75, waterList: [], totalWater: null, notes: "베트메딘 5-7알 오복용으로 일산의료원 응급실 입원 (활성탄 구토유도)" },
+            { date: "2026-06-17", rr: [10,9], weight: 3.74, waterList: [35,60,25,55], totalWater: 175, notes: "" },
+            { date: "2026-06-16", rr: [10,10,10], weight: 3.69, waterList: [20,30,45,35], totalWater: 130, notes: "" },
+            { date: "2026-06-15", rr: [], weight: 3.73, waterList: [50,70,85,25], totalWater: 230, notes: "" },
+            { date: "2026-06-14", rr: [10,9,9], weight: 3.70, waterList: [75,50,30,25], totalWater: 180, notes: "버박 닭고기맛 치약 사용" },
+            { date: "2026-06-13", rr: [11,9,8], weight: 3.71, waterList: [50,45,50,25], totalWater: 170, notes: "" },
+            { date: "2026-06-12", rr: [], weight: null, waterList: [50,50,20,40,75], totalWater: 235, notes: "" },
+            { date: "2026-06-11", rr: [10,9], weight: null, waterList: [], totalWater: null, notes: "" },
+
+            // 2025년 12월
+            { date: "2025-12-31", rr: [13,12,12], weight: 3.70, waterList: [80,15,75], totalWater: 170, notes: "" },
+            { date: "2025-12-30", rr: [10,12,11], weight: 3.80, waterList: [10,55,35,50], totalWater: 150, notes: "" },
+            { date: "2025-12-29", rr: [13,13,13], weight: 3.70, waterList: [55,10], totalWater: 65, notes: "" },
+            { date: "2025-12-28", rr: [], weight: 3.63, waterList: [95,50,50], totalWater: 195, notes: "" },
+            { date: "2025-12-27", rr: [], weight: 3.67, waterList: [80,50], totalWater: 130, notes: "" },
+            { date: "2025-12-26", rr: [13,15,12], weight: 3.63, waterList: [75,50,80], totalWater: 205, notes: "" },
+            { date: "2025-12-25", rr: [12,9,9], weight: 3.70, waterList: [65,50,10], totalWater: 125, notes: "" },
+            { date: "2025-12-24", rr: [12,12,12], weight: 3.67, waterList: [65,65,30,25], totalWater: 185, notes: "아침에 떵을 엄청나게 쌌다.똥꼬 닦아주면 또 다시 싼다.. 점심때두 싸고.. 저녁때 야간 설사는 아닌데 묶은껑을쌌다. 물을 많이 마셔서? 닭안심이 오래되서 상했나? 오이가 물러서? 귤, 딸기땜에?사료양은 줄였는데 하루3떵했다.." },
+            { date: "2025-12-23", rr: [14,12,11], weight: 3.70, waterList: [55,20], totalWater: 75, notes: "살이쪄서 로투스사료양을 20g에서 18g으로 줄여서 줌, 요즘 딸,귤, 사과룰 조금씩 줌 살찔 이유 충분함" },
+            { date: "2025-12-22", rr: [13,13,14], weight: 3.65, waterList: [50,40,15,20], totalWater: 125, notes: "태혀니 일본가느라 아침잠 설침. 오후산책일찍 갔다와서 꿀잠잘때 호흡수체크함" },
+            { date: "2025-12-21", rr: [11,11,10], weight: 3.67, waterList: [5,45,20], totalWater: 70, notes: "" },
+            { date: "2025-12-20", rr: [], weight: 3.65, waterList: [5,35], totalWater: 40, notes: "" },
+            { date: "2025-12-19", rr: [], weight: null, waterList: [50], totalWater: 50, notes: "일산에만 오면 물을 적게 마시고 안마신다. 로투스 시니어사료 저녁부터 주기 시작. 건식20g, 닭안심8g, 야채20g 하루3번" },
+            { date: "2025-12-18", rr: [9,8,10], weight: null, waterList: [], totalWater: null, notes: "" },
+            { date: "2025-12-17", rr: [11,11,11], weight: 3.66, waterList: [95,25,35,45,50], totalWater: 250, notes: "" },
+            { date: "2025-12-16", rr: [9], weight: 3.65, waterList: [95,30,45,25], totalWater: 195, notes: "" },
+            { date: "2025-12-15", rr: [13,12,12], weight: 3.63, waterList: [55,30,30,60,5,30], totalWater: 210, notes: "" },
+            { date: "2025-12-14", rr: [10,10,10], weight: 3.62, waterList: [55,40,70,55,10], totalWater: 230, notes: "" },
+            { date: "2025-12-13", rr: [11,11,10], weight: 3.63, waterList: [40,40,60,40], totalWater: 180, notes: "" },
+            { date: "2025-12-12", rr: [11,10,10], weight: 3.62, waterList: [60,50,40,40,15], totalWater: 205, notes: "" },
+            { date: "2025-12-11", rr: [12,11,11], weight: 3.60, waterList: [25,35,35,105,15], totalWater: 215, notes: "" },
+            { date: "2025-12-10", rr: [11,10,10], weight: 3.62, waterList: [35,20,40,25], totalWater: 120, notes: "" },
+            { date: "2025-12-09", rr: [9,9,10], weight: 3.62, waterList: [25,45,50,45,50], totalWater: 215, notes: "" },
+            { date: "2025-12-08", rr: [11,12,11], weight: 3.61, waterList: [45,50,75,60,50,50,35], totalWater: 365, notes: "오늘도 역시 물을 엄청나게 많이 마셨다ㅜㅜ 사료를 한번 씻어내라고했다. 한개씩 바꿔봐야 알거같다..걱정이다 뭔땜에 물을 갑자기 많이 마시는건지.." },
+            { date: "2025-12-07", rr: [12,11,11], weight: 3.62, waterList: [70,45,50,30,70], totalWater: 265, notes: "3일째 물을 많이 마시고 있다. 걱정이다" },
+            { date: "2025-12-06", rr: [12,12,12], weight: null, waterList: [50,80,70,50], totalWater: 250, notes: "오늘도 많이 마셨네ㅜㅜ" },
+            { date: "2025-12-05", rr: [10,11,11], weight: 3.59, waterList: [160,100,75,160], totalWater: 495, notes: "물을 엄청나게 마셨다. 지금까지 이렇게 많이 마신적이 처음이다. 왼쪽부신이 문제가 생긴건 아니겠지.. 10/27부신검사때 이상없었는데..불안하다" },
+            { date: "2025-12-04", rr: [14,13,12], weight: null, waterList: [25,40,35], totalWater: 100, notes: "" },
+            { date: "2025-12-03", rr: [], weight: null, waterList: [60,50], totalWater: 110, notes: "" },
+            { date: "2025-12-02", rr: [12,12,12], weight: 3.64, waterList: [50,25,50,45,25], totalWater: 195, notes: "" },
+            { date: "2025-12-01", rr: [10,10,11], weight: 3.64, waterList: [50,50,25], totalWater: 125, notes: "심장사상충약 넥스가드스펙트라(2). 간식으로 간 한덩이 먹음" },
+
+            // 2025년 11월
+            { date: "2025-11-30", rr: [12,11,11], weight: 3.57, waterList: [50,45,50], totalWater: 145, notes: "" },
+            { date: "2025-11-29", rr: [12,11,11], weight: 3.61, waterList: [50,20,20], totalWater: 90, notes: "태봉이 야채 만듬(한달분량)" },
+            { date: "2025-11-28", rr: [9,10,10], weight: 3.63, waterList: [50,80,50], totalWater: 180, notes: "" },
+            { date: "2025-11-27", rr: [], weight: 3.56, waterList: [25,75], totalWater: 100, notes: "" },
+            { date: "2025-11-26", rr: [9], weight: 3.61, waterList: [25,50,50], totalWater: 125, notes: "단백질을 많이 주는거같아 조절하기로했다.건식 18.6g 닭안심 8.3g / 건식 17.6g 오리안심,연어8.3g" },
+            { date: "2025-11-25", rr: [12,9.5,9.5], weight: 3.60, waterList: [25], totalWater: 25, notes: "간식을 잘 조절해야갰다. 살찌지않게" },
+            { date: "2025-11-24", rr: [], weight: 3.51, waterList: [80], totalWater: 80, notes: "은내과 심장초음파 혈액검사. B2유지 이상무 조금씩 크기가 작아짐. 귀치료 두번째 마침. 켄넬코프,인플렌자 주사 맞음" },
+            { date: "2025-11-23", rr: [9], weight: 3.56, waterList: [60,65,30], totalWater: 155, notes: "태봉이 병원가기전 목욕함" },
+            { date: "2025-11-22", rr: [], weight: 3.57, waterList: [45,55], totalWater: 100, notes: "로얄케닌 로우펫 건식사료 20g 시작. 닭안심10g, 야채20g" },
+            { date: "2025-11-21", rr: [], weight: 3.51, waterList: [85,25,35,5], totalWater: 150, notes: "메가주 가서 스트레스만땅. 간식닭안심 얼마만에 먹어본지.." },
+            { date: "2025-11-20", rr: [13,12,11], weight: 3.52, waterList: [65,25,50], totalWater: 140, notes: "떵오줌싸기전 몸무게 100g 차이남. 오늘은 낮에 호흡수쟀는데 원래대로.." },
+            { date: "2025-11-19", rr: [19,17,19], weight: 3.52, waterList: [65,35], totalWater: 100, notes: "낮잠잘때 재면 호흡수가 항상 많다. 오른쪽앞다리를 떤다. 며칠전부터.. 어깨탈구면 어쩌지.." },
+            { date: "2025-11-18", rr: [], weight: 3.56, waterList: [65,5,25,45], totalWater: 140, notes: "건식 20g,야채20g,닭안심10g 오늘부터 습식빼고 건식만 주기시작. 일주일동안 몸무게 모니터링. 다리가 왜자꾸 불편해보이지.." },
+            { date: "2025-11-17", rr: [11,13,12], weight: null, waterList: [55,40,15], totalWater: 110, notes: "" },
+            { date: "2025-11-16", rr: [11,11,11], weight: 3.52, waterList: [80,15,45], totalWater: 140, notes: "" },
+            { date: "2025-11-15", rr: [], weight: 3.56, waterList: [50,50,55], totalWater: 155, notes: "" },
+            { date: "2025-11-14", rr: [], weight: 3.55, waterList: [10,5,10,15], totalWater: 40, notes: "" },
+            { date: "2025-11-13", rr: [12,11,11], weight: 3.55, waterList: [80,10,40,15], totalWater: 155, notes: "" },
+            { date: "2025-11-12", rr: [11,11,11], weight: 3.54, waterList: [20,25,50,50], totalWater: 145, notes: "" },
+            { date: "2025-11-11", rr: [12,11,12], weight: 3.56, waterList: [65,45,15], totalWater: 125, notes: "" },
+            { date: "2025-11-10", rr: [10,9,9], weight: 3.53, waterList: [90,30], totalWater: 120, notes: "" },
+            { date: "2025-11-09", rr: [14,13,13], weight: 3.58, waterList: [150,40], totalWater: 190, notes: "일주일만에 100g 늘어서 3.6kg 대로 왔다. 더 늘지않게 조심하자." },
+            { date: "2025-11-08", rr: [10,10,10], weight: 3.58, waterList: [20,45,50], totalWater: 115, notes: "" },
+            { date: "2025-11-07", rr: [11,9,10], weight: 3.52, waterList: [30,35,30], totalWater: 95, notes: "" },
+            { date: "2025-11-06", rr: [9,9,10], weight: 3.51, waterList: [30,40,15], totalWater: 85, notes: "" },
+            { date: "2025-11-05", rr: [], weight: null, waterList: [15,25,65], totalWater: 105, notes: "" },
+            { date: "2025-11-04", rr: [], weight: 3.51, waterList: [130,45,25,65], totalWater: 265, notes: "" },
+            { date: "2025-11-03", rr: [16,15,16], weight: 3.50, waterList: [50,50,45], totalWater: 145, notes: "낮애 호흡수 체크하면 항상 많이 나옴" }
+        ];
+
+        // State Management - Merge defaultRawData with user stored data seamlessly
+        let localData = JSON.parse(localStorage.getItem('taebong_health_data')) || [];
+        let mergedMap = new Map();
+        defaultRawData.forEach(item => mergedMap.set(item.date, item));
+        localData.forEach(item => mergedMap.set(item.date, item)); // User edits take priority
+        let healthData = Array.from(mergedMap.values());
+
+        let activeTab = 'charts';
+        let chartFilter = 'all';
+        let calendarYear = 2026;
+        let calendarMonth = 8; // August
+
+        // Chart Instances
+        let rrChartInstance = null;
+        let waterChartInstance = null;
+        let weightChartInstance = null;
+
+        // Utility Helper: Calc Average RR
+        function getAvgRR(rrArr) {
+            if (!rrArr || rrArr.length === 0) return null;
+            const sum = rrArr.reduce((a, b) => a + b, 0);
+            return (sum / rrArr.length).toFixed(1);
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+            updateSummaryCards();
+            renderCharts();
+            renderCalendar();
+            renderLogsTable();
+            document.getElementById('reportGeneratedDate').textContent = new Date().toLocaleDateString('ko-KR');
+        });
+
+        // Tab Switching
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-white', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            const activeBtn = document.getElementById(`tabBtn-${tab}`);
+            activeBtn.classList.add('bg-amber-500', 'text-white', 'shadow-xs');
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+            if(tab === 'charts') setTimeout(renderCharts, 50);
+            if(tab === 'calendar') renderCalendar();
+            if(tab === 'logs') renderLogsTable();
+        }
+
+        // Summary Cards Update
+        function updateSummaryCards() {
+            // Find latest weight
+            const latestWeightEntry = healthData.find(d => d.weight !== null && d.weight !== undefined);
+            if(latestWeightEntry) {
+                document.getElementById('cardWeight').textContent = latestWeightEntry.weight;
+            }
+
+            // Find latest RR
+            const latestRREntry = healthData.find(d => d.rr && d.rr.length > 0);
+            if(latestRREntry) {
+                const avg = getAvgRR(latestRREntry.rr);
+                document.getElementById('cardRR').textContent = avg;
+                const badge = document.getElementById('cardRRBadge');
+                if(avg >= 30) {
+                    badge.className = "text-[10px] font-semibold px-1.5 py-0.5 bg-rose-100 text-rose-700 rounded-md";
+                    badge.textContent = "위험 (≥30)";
+                } else if(avg >= 20) {
+                    badge.className = "text-[10px] font-semibold px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded-md";
+                    badge.textContent = "주의 (20~30)";
+                } else {
+                    badge.className = "text-[10px] font-semibold px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-md";
+                    badge.textContent = "양호 (<20)";
+                }
+            }
+
+            // Find latest Water
+            const latestWaterEntry = healthData.find(d => d.totalWater !== null && d.totalWater > 0);
+            if(latestWaterEntry) {
+                document.getElementById('cardWater').textContent = latestWaterEntry.totalWater;
+            }
+        }
+
+        // Render Chart.js Visualizations
+        function renderCharts() {
+            // Filter Data based on range
+            let sortedData = [...healthData].sort((a,b) => new Date(a.date) - new Date(b.date));
+            
+            if(chartFilter !== 'all') {
+                sortedData = sortedData.filter(d => d.date.startsWith(chartFilter));
+            }
+
+            const labels = sortedData.map(d => d.date.substring(2).replace('-', '/'));
+            
+            // RR Data
+            const rrValues = sortedData.map(d => d.rr && d.rr.length > 0 ? getAvgRR(d.rr) : null);
+            // Water Data
+            const waterValues = sortedData.map(d => d.totalWater || null);
+            // Weight Data
+            const weightValues = sortedData.map(d => d.weight || null);
+
+            // Chart 1: RR Line Chart
+            const ctxRR = document.getElementById('rrChart').getContext('2d');
+            if(rrChartInstance) rrChartInstance.destroy();
+
+            rrChartInstance = new Chart(ctxRR, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '수면 호흡수 (평균)',
+                            data: rrValues,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.2,
+                            fill: true,
+                            spanGaps: true,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#ef4444'
+                        },
+                        {
+                            label: '위험 기준선 (30회)',
+                            data: Array(labels.length).fill(30),
+                            borderColor: 'rgba(239, 68, 68, 0.4)',
+                            borderWidth: 1.5,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 5, max: 35, title: { display: true, text: '회/분' } }
+                    }
+                }
+            });
+
+            // Chart 2: Water Bar Chart
+            const ctxWater = document.getElementById('waterChart').getContext('2d');
+            if(waterChartInstance) waterChartInstance.destroy();
+
+            waterChartInstance = new Chart(ctxWater, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '음수량 (ml)',
+                        data: waterValues,
+                        backgroundColor: '#38bdf8',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Chart 3: Weight Line Chart
+            const ctxWeight = document.getElementById('weightChart').getContext('2d');
+            if(weightChartInstance) weightChartInstance.destroy();
+
+            weightChartInstance = new Chart(ctxWeight, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '몸무게 (kg)',
+                        data: weightValues,
+                        borderColor: '#f59e0b',
+                        backgroundColor: '#fef3c7',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        spanGaps: true,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 3.4, max: 4.0 } }
+                }
+            });
+        }
+
+        // Filter Chart Range
+        function updateChartRange(filter) {
+            chartFilter = filter;
+            document.querySelectorAll('.range-btn').forEach(btn => {
+                btn.className = "range-btn px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200";
+            });
+            const activeBtn = document.getElementById(`rangeBtn-${filter}`);
+            if(activeBtn) activeBtn.className = "range-btn px-2.5 py-1 bg-slate-800 text-white rounded-lg";
+            renderCharts();
+        }
+
+        // Render Calendar
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            document.getElementById('calendarMonthTitle').textContent = `${calendarYear}년 ${calendarMonth}월`;
+
+            const firstDay = new Date(calendarYear, calendarMonth - 1, 1).getDay();
+            const daysInMonth = new Date(calendarYear, calendarMonth, 0).getDate();
+
+            // Empty slots for previous month
+            for(let i=0; i<firstDay; i++) {
+                const empty = document.createElement('div');
+                empty.className = "min-h-[52px] sm:min-h-[64px] bg-slate-50/50 rounded-xl border border-dashed border-slate-100";
+                grid.appendChild(empty);
+            }
+
+            // Fill Month Days
+            for(let d=1; d<=daysInMonth; d++) {
+                const dayStr = d < 10 ? `0${d}` : `${d}`;
+                const monthStr = calendarMonth < 10 ? `0${calendarMonth}` : `${calendarMonth}`;
+                const dateKey = `${calendarYear}-${monthStr}-${dayStr}`;
+
+                const log = healthData.find(item => item.date === dateKey);
+
+                const dayCell = document.createElement('div');
+                dayCell.className = "min-h-[52px] sm:min-h-[64px] bg-white p-1 sm:p-1.5 border border-slate-200 rounded-xl flex flex-col justify-between hover:border-amber-400 active:bg-amber-50/50 transition cursor-pointer";
+                dayCell.onclick = () => openFormModalWithDate(dateKey);
+
+                let badges = '';
+                if(log) {
+                    if(log.rr && log.rr.length > 0) {
+                        badges += `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500" title="호흡수: ${getAvgRR(log.rr)}회"></span>`;
+                    }
+                    if(log.totalWater) {
+                        badges += `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-sky-500" title="음수량: ${log.totalWater}ml"></span>`;
+                    }
+                    if(log.notes && log.notes.trim() !== '') {
+                        badges += `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500" title="메모 있음"></span>`;
+                    }
+                }
+
+                dayCell.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-[11px] sm:text-xs ${new Date(dateKey).getDay() === 0 ? 'text-rose-500' : new Date(dateKey).getDay() === 6 ? 'text-sky-500' : 'text-slate-700'}">${d}</span>
+                        <div class="flex gap-0.5">${badges}</div>
+                    </div>
+                    <div class="text-[9px] sm:text-[10px] text-slate-500 truncate leading-none">
+                        ${log ? (log.weight ? `${log.weight}kg` : '') : ''}
+                    </div>
+                    <div class="text-[9px] sm:text-[10px] text-sky-600 font-medium truncate leading-none">
+                        ${log && log.totalWater ? `${log.totalWater}ml` : ''}
+                    </div>
+                `;
+                grid.appendChild(dayCell);
+            }
+        }
+
+        function changeCalendarMonth(delta) {
+            calendarMonth += delta;
+            if(calendarMonth > 12) { calendarMonth = 1; calendarYear++; }
+            if(calendarMonth < 1) { calendarMonth = 12; calendarYear--; }
+            renderCalendar();
+        }
+
+        // Render Logs Table
+        function renderLogsTable() {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = '';
+
+            const sorted = [...healthData].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 border-b border-slate-100";
+
+                const avgRR = item.rr && item.rr.length > 0 ? getAvgRR(item.rr) : '-';
+                const rrBadgeClass = avgRR >= 30 ? 'bg-rose-100 text-rose-700' : avgRR >= 20 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
+
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-700">${item.date}</td>
+                    <td class="p-3">
+                        ${avgRR !== '-' ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${rrBadgeClass}">${avgRR} 회/분</span> <span class="text-[10px] text-slate-400">(${item.rr.join(',')})</span>` : '-'}
+                    </td>
+                    <td class="p-3 font-medium text-slate-800">${item.weight ? `${item.weight} kg` : '-'}</td>
+                    <td class="p-3 text-sky-600 font-semibold">
+                        ${item.totalWater ? `${item.totalWater} ml` : '-'}
+                        ${item.waterList && item.waterList.length > 0 ? `<span class="text-[10px] text-slate-400 block font-normal">(${item.waterList.join(',')})</span>` : ''}
+                    </td>
+                    <td class="p-3 text-slate-600 max-w-xs truncate" title="${item.notes || ''}">${item.notes || '-'}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="editEntry('${item.date}')" class="text-amber-600 hover:text-amber-800 font-bold text-xs p-1">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterLogs() {
+            const query = document.getElementById('logSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#logsTableBody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        // Modal Controls & Form Actions
+        function openFormModal() {
+            document.getElementById('modalTitle').textContent = '새 일일 건강 기록';
+            document.getElementById('healthForm').reset();
+            document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('formModal').classList.remove('hidden');
+        }
+
+        function openFormModalWithDate(dateStr) {
+            openFormModal();
+            document.getElementById('inputDate').value = dateStr;
+            const existing = healthData.find(d => d.date === dateStr);
+            if(existing) {
+                editEntry(dateStr);
+            }
+        }
+
+        function closeFormModal() {
+            document.getElementById('formModal').classList.add('hidden');
+        }
+
+        function editEntry(dateStr) {
+            const item = healthData.find(d => d.date === dateStr);
+            if(!item) return;
+
+            document.getElementById('modalTitle').textContent = `${dateStr} 기록 수정`;
+            document.getElementById('inputDate').value = item.date;
+            document.getElementById('inputRR').value = item.rr ? item.rr.join(',') : '';
+            document.getElementById('inputWeight').value = item.weight || '';
+            document.getElementById('inputWaterList').value = item.waterList ? item.waterList.join(',') : '';
+            document.getElementById('inputTotalWater').value = item.totalWater || '';
+            document.getElementById('inputNotes').value = item.notes || '';
+
+            document.getElementById('formModal').classList.remove('hidden');
+        }
+
+        function addWaterQuick(amount) {
+            const waterListInput = document.getElementById('inputWaterList');
+            let current = waterListInput.value.trim();
+            if(current) {
+                waterListInput.value = current + `, ${amount}`;
+            } else {
+                waterListInput.value = `${amount}`;
+            }
+            calcTotalWaterInput();
+        }
+
+        function calcTotalWaterInput() {
+            const listStr = document.getElementById('inputWaterList').value;
+            if(!listStr) return;
+            const arr = listStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+            const sum = arr.reduce((a, b) => a + b, 0);
+            document.getElementById('inputTotalWater').value = sum;
+        }
+
+        function saveHealthData(e) {
+            e.preventDefault();
+            const date = document.getElementById('inputDate').value;
+            const rrStr = document.getElementById('inputRR').value;
+            const rrArr = rrStr ? rrStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n)) : [];
+            const weight = parseFloat(document.getElementById('inputWeight').value) || null;
+            
+            const waterListStr = document.getElementById('inputWaterList').value;
+            const waterList = waterListStr ? waterListStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n)) : [];
+            
+            let totalWater = parseInt(document.getElementById('inputTotalWater').value);
+            if(isNaN(totalWater) && waterList.length > 0) {
+                totalWater = waterList.reduce((a, b) => a + b, 0);
+            }
+
+            const notes = document.getElementById('inputNotes').value;
+
+            const existingIndex = healthData.findIndex(d => d.date === date);
+            const newRecord = { date, rr: rrArr, weight, waterList, totalWater: totalWater || null, notes };
+
+            if(existingIndex >= 0) {
+                healthData[existingIndex] = newRecord;
+            } else {
+                healthData.push(newRecord);
+            }
+
+            // Save to LocalStorage
+            localStorage.setItem('taebong_health_data', JSON.stringify(healthData));
+
+            closeFormModal();
+            updateSummaryCards();
+            renderCharts();
+            renderCalendar();
+            renderLogsTable();
+        }
+
+        // Vet Report Modal
+        function openVetModal() {
+            // Calc statistics
+            const weights = healthData.map(d => d.weight).filter(w => w !== null);
+            const minW = Math.min(...weights).toFixed(2);
+            const maxW = Math.max(...weights).toFixed(2);
+            document.getElementById('vetWeightRange').textContent = `${minW} ~ ${maxW} kg`;
+
+            const rrs = healthData.flatMap(d => d.rr).filter(r => !isNaN(r));
+            const avgRR = (rrs.reduce((a,b)=>a+b,0) / rrs.length).toFixed(1);
+            const maxRR = Math.max(...rrs);
+            document.getElementById('vetAvgRR').textContent = `${avgRR} 회/분`;
+            document.getElementById('vetMaxRR').textContent = `${maxRR} 회/분`;
+
+            const waters = healthData.map(d => d.totalWater).filter(w => w !== null);
+            const avgWater = Math.round(waters.reduce((a,b)=>a+b,0) / waters.length);
+            document.getElementById('vetAvgWater').textContent = `${avgWater} ml`;
+
+            // Populate Notes with special events
+            const notesContainer = document.getElementById('vetNotesList');
+            notesContainer.innerHTML = '';
+
+            const importantLogs = healthData.filter(d => d.notes && d.notes.trim() !== '').sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 8);
+            importantLogs.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "p-2.5 flex gap-3 items-start";
+                div.innerHTML = `
+                    <span class="font-bold text-slate-700 shrink-0">${item.date}</span>
+                    <span class="text-slate-600">${item.notes}</span>
+                `;
+                notesContainer.appendChild(div);
+            });
+
+            document.getElementById('vetModal').classList.remove('hidden');
+        }
+
+        function closeVetModal() {
+            document.getElementById('vetModal').classList.add('hidden');
+        }
+
+        function toggleMed(time) {
+            // Heart Med Checklist feedback
+            const isChecked = document.getElementById(time === 'morning' ? 'medMorning' : 'medEvening').checked;
+            if(isChecked) {
+                alert(`태봉이 ${time === 'morning' ? '오전' : '오후'} 심장약(베트메딘) 복용 완료 처리되었습니다! 🐶❤️`);
+            }
+        }
+    </script>
+</body>
+</html>
