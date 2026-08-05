@@ -76,11 +76,8 @@
                     🐶
                 </div>
                 <div>
-                    <h1 class="font-bold text-base sm:text-lg text-slate-800 flex items-center gap-1.5">
+                    <h1 class="font-bold text-base sm:text-lg text-slate-800">
                         태봉이 건강일기
-                        <span class="text-[10px] sm:text-xs font-normal px-1.5 sm:px-2 py-0.5 bg-rose-100 text-rose-600 rounded-full border border-rose-200">
-                            <i class="fa-solid fa-heart-pulse mr-0.5"></i>심장케어
-                        </span>
                     </h1>
                     <p class="text-[11px] sm:text-xs text-slate-500">베트메딘 12시간 주기 관리 중</p>
                 </div>
@@ -197,11 +194,17 @@
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">휴식 또는 수면 중 1분간 호흡수 (정상: 10~20회, 경고: 30회 이상)</p>
                     </div>
-                    <span class="text-xs px-2 py-1 bg-rose-50 text-rose-600 font-medium rounded-lg border border-rose-100">
-                        위험 기준선 30회/분
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openChartModal('rr')" class="p-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-expand text-slate-500"></i>
+                            <span>확대</span>
+                        </button>
+                        <span class="text-xs px-2 py-1 bg-rose-50 text-rose-600 font-medium rounded-lg border border-rose-100 hidden sm:inline-block">
+                            위험 기준선 30회/분
+                        </span>
+                    </div>
                 </div>
-                <div class="h-64 w-full">
+                <div class="h-80 md:h-[420px] w-full">
                     <canvas id="rrChart"></canvas>
                 </div>
             </div>
@@ -210,24 +213,36 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Water Intake -->
                 <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <h3 class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2">
-                        <i class="fa-solid fa-droplet text-sky-500"></i>
-                        일일 총 음수량 (ml)
-                    </h3>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-droplet text-sky-500"></i>
+                            일일 총 음수량 (ml)
+                        </h3>
+                        <button onclick="openChartModal('water')" class="p-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-expand text-slate-500"></i>
+                            <span>확대</span>
+                        </button>
+                    </div>
                     <p class="text-xs text-slate-500 mb-4">하루 동안 마신 물의 총 합계</p>
-                    <div class="h-52 w-full">
+                    <div class="h-72 md:h-96 w-full">
                         <canvas id="waterChart"></canvas>
                     </div>
                 </div>
 
                 <!-- Weight Trend -->
                 <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <h3 class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2">
-                        <i class="fa-solid fa-weight-scale text-amber-500"></i>
-                        체중 변화 (kg)
-                    </h3>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-weight-scale text-amber-500"></i>
+                            체중 변화 (kg)
+                        </h3>
+                        <button onclick="openChartModal('weight')" class="p-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-expand text-slate-500"></i>
+                            <span>확대</span>
+                        </button>
+                    </div>
                     <p class="text-xs text-slate-500 mb-4">심장병 환견의 급격한 체중 감소/증가 모니터링</p>
-                    <div class="h-52 w-full">
+                    <div class="h-72 md:h-96 w-full">
                         <canvas id="weightChart"></canvas>
                     </div>
                 </div>
@@ -445,6 +460,23 @@
         </div>
     </div>
 
+    <!-- CHART ENLARGE MODAL -->
+    <div id="chartModal" class="fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-3 sm:p-6 hidden no-print backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl relative flex flex-col max-h-[92vh]">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-100 shrink-0">
+                <h3 id="chartModalTitle" class="font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                    <!-- Dynamic Title -->
+                </h3>
+                <button onclick="closeChartModal()" class="text-slate-400 hover:text-slate-600 p-2 active:scale-90">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="w-full flex-1 h-[65vh] sm:h-[75vh] min-h-[320px]">
+                <canvas id="modalChartCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
     <!-- Bottom Mobile Nav -->
     <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-4 flex justify-around items-center z-30 md:hidden no-print bottom-nav-safe">
         <button onclick="switchTab('charts')" class="flex flex-col items-center gap-0.5 text-[10px] text-amber-600 active:scale-90 transition">
@@ -614,6 +646,7 @@
         let rrChartInstance = null;
         let waterChartInstance = null;
         let weightChartInstance = null;
+        let modalChartInstance = null;
 
         // Utility Helper: Calc Average RR
         function getAvgRR(rrArr) {
@@ -1044,11 +1077,122 @@
             document.getElementById('vetModal').classList.add('hidden');
         }
 
-        function toggleMed(time) {
-            // Heart Med Checklist feedback
-            const isChecked = document.getElementById(time === 'morning' ? 'medMorning' : 'medEvening').checked;
-            if(isChecked) {
-                alert(`태봉이 ${time === 'morning' ? '오전' : '오후'} 심장약(베트메딘) 복용 완료 처리되었습니다! 🐶❤️`);
+        // Chart Enlarge Modal
+        function openChartModal(type) {
+            const modal = document.getElementById('chartModal');
+            const titleEl = document.getElementById('chartModalTitle');
+            modal.classList.remove('hidden');
+
+            if (modalChartInstance) modalChartInstance.destroy();
+
+            let sortedData = [...healthData].sort((a,b) => new Date(a.date) - new Date(b.date));
+            if (chartFilter !== 'all') {
+                sortedData = sortedData.filter(d => d.date.startsWith(chartFilter));
+            }
+
+            const labels = sortedData.map(d => d.date.substring(2).replace('-', '/'));
+            const ctx = document.getElementById('modalChartCanvas').getContext('2d');
+
+            if (type === 'rr') {
+                titleEl.innerHTML = '<i class="fa-solid fa-lungs text-rose-500"></i> 수면 호흡수 (RRR) 추이 확대';
+                const rrValues = sortedData.map(d => d.rr && d.rr.length > 0 ? getAvgRR(d.rr) : null);
+                modalChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: '수면 호흡수 (평균)',
+                                data: rrValues,
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                                borderWidth: 3,
+                                tension: 0.2,
+                                fill: true,
+                                spanGaps: true,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                pointBackgroundColor: '#ef4444'
+                            },
+                            {
+                                label: '위험 기준선 (30회)',
+                                data: Array(labels.length).fill(30),
+                                borderColor: 'rgba(239, 68, 68, 0.5)',
+                                borderWidth: 2,
+                                borderDash: [6, 6],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 5, max: 35, title: { display: true, text: '회/분', font: { size: 13, weight: 'bold' } } },
+                            x: { ticks: { font: { size: 11 } } }
+                        }
+                    }
+                });
+            } else if (type === 'water') {
+                titleEl.innerHTML = '<i class="fa-solid fa-droplet text-sky-500"></i> 일일 총 음수량 (ml) 확대';
+                const waterValues = sortedData.map(d => d.totalWater || null);
+                modalChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '음수량 (ml)',
+                            data: waterValues,
+                            backgroundColor: '#38bdf8',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'ml', font: { size: 13, weight: 'bold' } } }
+                        }
+                    }
+                });
+            } else if (type === 'weight') {
+                titleEl.innerHTML = '<i class="fa-solid fa-weight-scale text-amber-500"></i> 체중 변화 (kg) 확대';
+                const weightValues = sortedData.map(d => d.weight || null);
+                modalChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '몸무게 (kg)',
+                            data: weightValues,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            borderWidth: 3,
+                            tension: 0.1,
+                            spanGaps: true,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#f59e0b',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 3.4, max: 4.0, title: { display: true, text: 'kg', font: { size: 13, weight: 'bold' } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function closeChartModal() {
+            document.getElementById('chartModal').classList.add('hidden');
+            if (modalChartInstance) {
+                modalChartInstance.destroy();
+                modalChartInstance = null;
             }
         }
     </script>
